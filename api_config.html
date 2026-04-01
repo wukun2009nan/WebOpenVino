@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenVINO API 配置说明</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; padding: 2rem; }
+        .container { max-width: 860px; margin: 0 auto; }
+        h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #fff; }
+        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 0.95rem; }
+        .card { background: #1e293b; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #334155; }
+        .card h2 { font-size: 1.1rem; color: #38bdf8; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card h2 .icon { font-size: 1.2rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.6rem 1rem; border-bottom: 1px solid #334155; font-size: 0.9rem; }
+        th { color: #94a3b8; font-weight: 500; }
+        td { color: #e2e8f0; }
+        .badge { display: inline-block; background: #164e63; color: #22d3ee; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-family: monospace; }
+        .badge-green { background: #14532d; color: #4ade80; }
+        .badge-purple { background: #3b0764; color: #c084fc; }
+        pre { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.7; margin-top: 0.75rem; }
+        code { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; }
+        .inline-code { background: #334155; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; color: #f472b6; }
+        .key { color: #7dd3fc; }
+        .str { color: #86efac; }
+        .comment { color: #64748b; }
+        .kw { color: #c084fc; }
+        .fn { color: #fbbf24; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .stat-card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 1rem; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: #38bdf8; }
+        .stat-label { font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem; }
+        .endpoint-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #1e293b; }
+        .method { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; min-width: 50px; text-align: center; }
+        .method-get { background: #14532d; color: #4ade80; }
+        .method-post { background: #1e3a5f; color: #38bdf8; }
+        .endpoint-path { font-family: monospace; color: #e2e8f0; font-size: 0.9rem; }
+        .endpoint-desc { color: #94a3b8; font-size: 0.85rem; margin-left: auto; }
+        .copy-btn { background: #334155; border: none; color: #94a3b8; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; float: right; }
+        .copy-btn:hover { background: #475569; color: #fff; }
+        @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } body { padding: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OpenVINO OpenAI-Compatible API</h1>
+        <p class="subtitle">本地 AI 推理服务配置说明 · eigent 项目接入指南</p>
+
+        <!-- 连接信息 -->
+        <div class="card">
+            <h2><span class="icon">🔗</span> 连接信息</h2>
+            <table>
+                <tr><th>Base URL</th><td><span class="inline-code">http://localhost:8000/v1</span></td></tr>
+                <tr><th>API Key</th><td><span class="inline-code">not-needed</span>（任意字符串，服务无需鉴权）</td></tr>
+                <tr><th>Model</th><td><span class="inline-code">qwen2.5-7b-instruct</span></td></tr>
+            </table>
+        </div>
+
+        <!-- 性能指标 -->
+        <div class="card">
+            <h2><span class="icon">⚡</span> 性能指标</h2>
+            <div class="grid">
+                <div class="stat-card">
+                    <div class="stat-value">~1255</div>
+                    <div class="stat-label">TPM (tokens/min)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">~20.9</div>
+                    <div class="stat-label">tokens/秒</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">0.16s</div>
+                    <div class="stat-label">首 Token 延迟 (TTFT)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">~5s</div>
+                    <div class="stat-label">模型加载时间</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 硬件信息 -->
+        <div class="card">
+            <h2><span class="icon">🖥️</span> 硬件与模型</h2>
+            <table>
+                <tr><th>推理设备</th><td><span class="badge">GPU</span> Intel Arc 140V (16GB) + <span class="badge-purple badge">NPU</span> AI Boost</td></tr>
+                <tr><th>调度模式</th><td>AUTO:GPU,NPU（自动异构调度）</td></tr>
+                <tr><th>模型</th><td>Qwen2.5-7B-Instruct INT4 (OpenVINO IR)</td></tr>
+                <tr><th>模型大小</th><td>4.35 GB</td></tr>
+                <tr><th>CPU</th><td>Intel Core Ultra 7 258V</td></tr>
+            </table>
+        </div>
+
+        <!-- API 接口 -->
+        <div class="card">
+            <h2><span class="icon">📡</span> 可用接口</h2>
+            <div class="endpoint-row">
+                <span class="method method-post">POST</span>
+                <span class="endpoint-path">/v1/chat/completions</span>
+                <span class="endpoint-desc">聊天补全（支持 stream）</span>
+            </div>
+            <div class="endpoint-row">
+                <span class="method method-get">GET</span>
+                <span class="endpoint-path">/v1/models</span>
+                <span class="endpoint-desc">模型列表</span>
+            </div>
+            <div class="endpoint-row">
+                <span class="method method-get">GET</span>
+                <span class="endpoint-path">/health</span>
+                <span class="endpoint-desc">健康检查</span>
+            </div>
+        </div>
+
+        <!-- 环境变量 -->
+        <div class="card">
+            <h2><span class="icon">🔧</span> 环境变量配置</h2>
+            <pre><code><span class="key">OPENAI_API_BASE</span>=<span class="str">http://localhost:8000/v1</span>
+<span class="key">OPENAI_BASE_URL</span>=<span class="str">http://localhost:8000/v1</span>
+<span class="key">OPENAI_API_KEY</span>=<span class="str">not-needed</span>
+<span class="key">OPENAI_MODEL</span>=<span class="str">qwen2.5-7b-instruct</span></code></pre>
+        </div>
+
+        <!-- Python SDK -->
+        <div class="card">
+            <h2><span class="icon">🐍</span> Python OpenAI SDK 接入</h2>
+            <pre><code><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI(
+    <span class="key">base_url</span>=<span class="str">"http://localhost:8000/v1"</span>,
+    <span class="key">api_key</span>=<span class="str">"not-needed"</span>
+)
+
+<span class="comment"># 非流式调用</span>
+response = client.chat.completions.<span class="fn">create</span>(
+    <span class="key">model</span>=<span class="str">"qwen2.5-7b-instruct"</span>,
+    <span class="key">messages</span>=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"你好"</span>}],
+)
+<span class="fn">print</span>(response.choices[0].message.content)
+
+<span class="comment"># 流式调用</span>
+stream = client.chat.completions.<span class="fn">create</span>(
+    <span class="key">model</span>=<span class="str">"qwen2.5-7b-instruct"</span>,
+    <span class="key">messages</span>=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"你好"</span>}],
+    <span class="key">stream</span>=<span class="kw">True</span>,
+)
+<span class="kw">for</span> chunk <span class="kw">in</span> stream:
+    <span class="kw">if</span> chunk.choices[0].delta.content:
+        <span class="fn">print</span>(chunk.choices[0].delta.content, <span class="key">end</span>=<span class="str">""</span>)</code></pre>
+        </div>
+
+        <!-- cURL -->
+        <div class="card">
+            <h2><span class="icon">💻</span> cURL 测试</h2>
+            <pre><code>curl http://localhost:8000/v1/chat/completions \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{
+    "model": "qwen2.5-7b-instruct",
+    "messages": [{"role": "user", "content": "你好"}],
+    "max_tokens": 200
+  }'</span></code></pre>
+        </div>
+
+        <!-- 启动命令 -->
+        <div class="card">
+            <h2><span class="icon">🚀</span> 服务启动</h2>
+            <pre><code><span class="comment"># 启动 API 服务</span>
+d:\dev\OpenVINO\openvino_env\Scripts\python.exe d:\dev\OpenVINO\openai_api_server.py</code></pre>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.75rem;">
+                服务启动后自动加载模型至 GPU+NPU，监听 <span class="inline-code">0.0.0.0:8000</span>，支持局域网访问。
+            </p>
+        </div>
+    </div>
+</body>
+</html>

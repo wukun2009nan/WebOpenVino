@@ -1,0 +1,41 @@
+# 模型文件
+models/
+*.bin
+*.safetensors
+*.xml
+
+# Python 虚拟环境
+openvino_env/
+venv/
+env/
+ENV/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 日志文件
+logs/
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 临时文件
+*.tmp
+._____temp/
+.msc
+.mv
+
+# NPU 安装包
+*.exe
